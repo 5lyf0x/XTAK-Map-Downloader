@@ -1,0 +1,159 @@
+XTAK OFFLINE MAP DOWNLOADER v0.1.0-r11 — VALIDATION
+Windows 11 x64 portable field-test candidate; Linux-host build.
+
+BASELINE
+Exact r10 source ZIP SHA-256: 114ec38f2162f1b3e9aad5b8555fe3ef17c7a0df6af58dfbcab172b25741b781
+All 65 baseline manifest checksums passed. Baseline independently rebuilt.
+
+IMPLEMENTED
+- Removed upper-left decorative logo and its space, retained header layout and app name.
+- Renamed Extend Map action, dialog title and user-facing messages to Extend Zoom.
+- Right-aligned inventory row actions and Actions column heading.
+- Removed visible Filter region label; retained accessible dropdown label.
+- Region dropdown and selection buttons share 38px height and align vertically
+  on desktop; wrapping remains available when the viewport is too narrow.
+- Library disk free/capacity now uses a separate authenticated capacity API,
+  checks the configured library identity, queries that path's volume and labels
+  the backing Windows volume. Missing/invalid library reports Drive unavailable.
+- Capacity refresh at initial UI load, every 300000 ms, every library-page entry
+  (resetting timer), and library location / connection-status changes detected
+  by state polling. Old in-flight capacity replies are discarded by path and
+  request sequence. Normal UI storage polls omit capacity; map byte counts
+  and download status still update on the original schedule. Legacy explicit
+  /api/storage callers retain capacity by default. Export and migration
+  preflight checks remain independent of the display timer.
+- All earlier map styles, downloads, map IDs, imports, merge and relocation
+  logic, export schema and profile paths retained. No ATAK export mode added.
+- Nine-page PDF user guide included in Windows and source distributions;
+  screenshots are embedded r11 interface with illustrative fixture data.
+
+VALIDATION
+PASS: 26 Go regression groups with race detector (30.587 s), including
+      scoped library capacity, invalid identity and missing library checks.
+PASS: eight embedded Chromium interaction suites using simulated APIs;
+      r11 checks startup, page entry, five-minute interval and timer reset,
+      state polling separation, changed library path, unavailable/reconnect,
+      header logo removal, Extend Zoom, and desktop control/row alignment.
+PASS: exact r10 source built as Linux reference executable; actual HTTP r10
+      to r11 upgrade test preserved state, original map SHA, job and paths.
+      Tested separate capacity API, old storage API compatibility, opt-out,
+      simulated missing/restored library, appearance persistence.
+PASS: final Linux and Windows x64 executables compiled; PE32+ confirmed.
+PASS: PDF rendered in Poppler; all nine page layouts inspected.
+
+LIMITATIONS
+Native Windows execution and physical multi-volume, drive disconnect, MTP
+and live provider tests were not performed. Capacity timer behavior tested
+with a simulated five-minute timer, not a five-minute wall-clock wait.
+Windows mount-point label resolution and real volume queries require field
+validation. Browser interaction tests used embedded UI and mock APIs; actual
+HTTP profile/capacity test used the Linux reference executable. Browser
+background timer throttling may delay refresh when a tab is inactive. Existing
+r9 deferred performance work, format and large-file limitations remain.
+
+INSTALL
+Quit r10; extract r11 into a separate folder; run
+XTAK-VEIL-Maps-Downloader.exe using the same Windows account and profile.
+
+RACE TEST OUTPUT
+=== RUN   TestRegionParity
+--- PASS: TestRegionParity (0.97s)
+=== RUN   TestXMLCompatibility
+--- PASS: TestXMLCompatibility (0.00s)
+=== RUN   TestHighZoomStreaming
+--- PASS: TestHighZoomStreaming (0.00s)
+=== RUN   TestDownloadResumeRetryAndExport
+--- PASS: TestDownloadResumeRetryAndExport (1.43s)
+=== RUN   TestPersistenceAndAuth
+--- PASS: TestPersistenceAndAuth (0.84s)
+=== RUN   TestCancelAndImageValidation
+--- PASS: TestCancelAndImageValidation (0.11s)
+=== RUN   TestExportProgressCancellation
+--- PASS: TestExportProgressCancellation (0.01s)
+=== RUN   TestUSBStagingPreservesPublishedMaps
+--- PASS: TestUSBStagingPreservesPublishedMaps (0.02s)
+=== RUN   TestLegacyFailureInspectionAndSelectiveRetry
+--- PASS: TestLegacyFailureInspectionAndSelectiveRetry (0.43s)
+=== RUN   TestImportedExpansion
+=== RUN   TestImportedExpansion/xyz
+=== RUN   TestImportedExpansion/tms
+--- PASS: TestImportedExpansion (6.96s)
+    --- PASS: TestImportedExpansion/xyz (3.19s)
+    --- PASS: TestImportedExpansion/tms (3.77s)
+=== RUN   TestImportMergeR8
+=== RUN   TestImportMergeR8/tms-tms
+=== RUN   TestImportMergeR8/xyz-xyz
+=== RUN   TestImportMergeR8/tms-xyz
+=== RUN   TestImportMergeR8/xyz-tms
+--- PASS: TestImportMergeR8 (9.46s)
+    --- PASS: TestImportMergeR8/tms-tms (3.34s)
+    --- PASS: TestImportMergeR8/xyz-xyz (1.92s)
+    --- PASS: TestImportMergeR8/tms-xyz (2.08s)
+    --- PASS: TestImportMergeR8/xyz-tms (2.12s)
+=== RUN   TestImportRecoveryR8
+--- PASS: TestImportRecoveryR8 (0.74s)
+=== RUN   TestMergeBatchesAndCancellationR8
+--- PASS: TestMergeBatchesAndCancellationR8 (1.30s)
+=== RUN   TestLibraryMove
+=== RUN   TestLibraryMove/remove-originals
+=== RUN   TestLibraryMove/keep-backup
+--- PASS: TestLibraryMove (1.53s)
+    --- PASS: TestLibraryMove/remove-originals (0.77s)
+    --- PASS: TestLibraryMove/keep-backup (0.76s)
+=== RUN   TestLibraryMoveRejectionAndRecovery
+--- PASS: TestLibraryMoveRejectionAndRecovery (0.54s)
+=== RUN   TestR9NoOpMergeNoStaging
+=== RUN   TestR9NoOpMergeNoStaging/tms-tms
+=== RUN   TestR9NoOpMergeNoStaging/xyz-xyz
+=== RUN   TestR9NoOpMergeNoStaging/tms-xyz
+=== RUN   TestR9NoOpMergeNoStaging/xyz-tms
+--- PASS: TestR9NoOpMergeNoStaging (3.48s)
+    --- PASS: TestR9NoOpMergeNoStaging/tms-tms (0.85s)
+    --- PASS: TestR9NoOpMergeNoStaging/xyz-xyz (0.87s)
+    --- PASS: TestR9NoOpMergeNoStaging/tms-xyz (0.92s)
+    --- PASS: TestR9NoOpMergeNoStaging/xyz-tms (0.84s)
+=== RUN   TestR9StoredMetadata
+--- PASS: TestR9StoredMetadata (0.35s)
+=== RUN   TestR9StreamingAndSkipExports
+--- PASS: TestR9StreamingAndSkipExports (0.43s)
+=== RUN   TestR9SourceChangedBeforeCopy
+--- PASS: TestR9SourceChangedBeforeCopy (0.37s)
+=== RUN   TestPortableFolderPaths
+--- PASS: TestPortableFolderPaths (0.00s)
+=== RUN   TestPortableExportAndUpdate
+--- PASS: TestPortableExportAndUpdate (0.04s)
+=== RUN   TestPortableFailureSafety
+--- PASS: TestPortableFailureSafety (0.03s)
+=== RUN   TestPortableRememberAndLocalRoot
+--- PASS: TestPortableRememberAndLocalRoot (0.24s)
+=== RUN   TestStorageSnapshot
+--- PASS: TestStorageSnapshot (0.00s)
+=== RUN   TestExportSpace
+--- PASS: TestExportSpace (0.00s)
+=== RUN   TestLibraryCapacityR11
+--- PASS: TestLibraryCapacityR11 (0.26s)
+PASS
+ok  	xtak/veil/maps	30.587s
+
+BROWSER TEST OUTPUT
+PASS: logo removed; Extend Zoom; aligned inventory controls and row actions; capacity startup, library entry, five-minute timer reset, poll separation, path change, unavailable and reconnect; screenshots
+=== r10_browser ===
+PASS: 52 regions; all ten styles; hover, selection, deselection, empty region, no rectangle; filtered selection; zoom/region preserved; active queue live removal; native Extend Zoom request
+=== extend_browser ===
+PASS: Chromium Extend Zoom source suggestion, incompatible format filtering, explicit confirmation and request payload
+=== r9_browser ===
+PASS: Chromium actual stored zoom separate from requested range, zero-missing preview, no staging capacity needed, no-op confirmation and result (mock API)
+=== portable_browser ===
+PASS: Chromium MTP device selection, internal and SD browsing, nested folder creation, destination persistence request, export payload and local folder creation (mock API)
+=== migration_browser ===
+PASS: Chromium migration drive/folder browser, folder creation, preflight warning, backup, progress, cancellation and relink request (mock API)
+=== merge_browser ===
+PASS: Chromium import conflict, default merge, actual range preview, confirmation, progress, cancellation (mock API)
+=== failure_browser ===
+PASS: actual browser UI shows legacy reasons and attempts, local tile footprint and selective retry request
+
+ACTUAL PROFILE/HTTP TEST OUTPUT
+XTAK Offline Map Downloader v0.1.0-r10
+XTAK Offline Map Downloader v0.1.0-r11
+XTAK Offline Map Downloader v0.1.0-r11
+PASS: actual r10 profile/job/source/path preserved, capacity API scoped to library and missing drive handled, 10 settings accepted, invalid rejected, persisted after restart, original map SHA unchanged
