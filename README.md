@@ -95,7 +95,7 @@ No installation, administrator privileges, Python, .NET runtime or Go developmen
 
 ### Installation
 
-1. Download the latest Windows x64 ZIP package from the [Releases](../../releases) section.
+1. Download the [Windows x64 ZIP package](XTAK-VEIL-Maps-Downloader-v0.1.0-r11-Windows-x64.zip) directly from this repository.
 2. Extract the entire archive into a folder of your choice.
 3. Run `XTAK-VEIL-Maps-Downloader.exe`.
 4. The application will open its interface in your default web browser.
