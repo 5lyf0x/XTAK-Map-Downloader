@@ -6,6 +6,8 @@ XTAK Offline Map Downloader is a standalone Windows application designed to simp
 
 Developed as part of the XTAK ecosystem, the application allows users to maintain a centralized map library and distribute maps to compatible devices without repeatedly downloading the same geographic data.
 
+![XTAK Offline Map Downloader — Map Library and regional map inventory](map-library.webp)
+
 ## Key Features
 
 ### Offline Map Acquisition
@@ -14,7 +16,7 @@ Developed as part of the XTAK ecosystem, the application allows users to maintai
 - Built-in geographic boundaries covering all 50 United States, with California divided into Northern, Central and Southern regions.
 - Custom geographic regions using polygons and rectangles.
 - Configurable zoom ranges for each map.
-- Import custom XML map source definitions.
+- Import custom XML map source definitions, including compatible XML files from the [ATAK-Maps repository](https://github.com/joshuafuller/ATAK-Maps).
 - Estimated download sizes before acquisition.
 - Configurable download workers.
 - Persistent download queue with pause, resume and retry support.
@@ -75,6 +77,10 @@ The application generates standard raster MBTiles databases, allowing users to d
 Support for additional mapping applications and export formats is planned as development continues.
 
 ATAK compatibility refers to compatible individual raster MBTiles files; r11 does not provide a dedicated ATAK export mode. Supported raster formats include PNG, JPEG and WebP. Compatible imported databases may use XYZ or TMS tile storage schemes.
+
+### XML Map Sources
+
+XTAK Offline Map Downloader supports compatible MOBAC-format XML map source definitions from the [ATAK-Maps GitHub repository](https://github.com/joshuafuller/ATAK-Maps). Download individual `.xml` files and import them into the downloader to configure online imagery sources for offline acquisition. Compatibility depends on the source format, provider availability, authentication requirements and download permissions.
 
 ## Getting Started
 
