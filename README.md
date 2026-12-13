@@ -18,7 +18,7 @@ Developed as part of the XTAK ecosystem, the application allows users to maintai
 - Configurable zoom ranges for each map.
 - Import custom XML map source definitions, including compatible XML files from the [ATAK-Maps repository](https://github.com/joshuafuller/ATAK-Maps).
 - Estimated download sizes before acquisition.
-- Configurable download workers.
+- Configurable download workers (1–128 per source; default 4).
 - Persistent download queue with pause, resume and retry support.
 - Selective recovery of failed map tiles.
 
@@ -69,14 +69,14 @@ XTAK Offline Map Downloader is designed to provide a centralized offline map lib
 | XTAK | Supported |
 | XTAK VEIL | Supported, including direct USB map access |
 | TAK Rig | Supported |
-| TAK Map | Coming soon |
+| TAK Map | Supported, including direct USB map access |
 | Other MBTiles-compatible applications | Format-dependent compatibility |
 
 The application generates standard raster MBTiles databases, allowing users to download maps once and distribute them across multiple compatible platforms.
 
 Support for additional mapping applications and export formats is planned as development continues.
 
-ATAK compatibility refers to compatible individual raster MBTiles files; r11 does not provide a dedicated ATAK export mode. Supported raster formats include PNG, JPEG and WebP. Compatible imported databases may use XYZ or TMS tile storage schemes.
+ATAK compatibility refers to compatible individual raster MBTiles files; r12 does not provide a dedicated ATAK export mode. Supported raster formats include PNG, JPEG and WebP. Compatible imported databases may use XYZ or TMS tile storage schemes.
 
 ### XML Map Sources
 
@@ -95,7 +95,7 @@ No installation, administrator privileges, Python, .NET runtime or Go developmen
 
 ### Installation
 
-1. Download the [Windows x64 ZIP package](XTAK-VEIL-Maps-Downloader-v0.1.0-r11-Windows-x64.zip) directly from this repository.
+1. Download the [Windows x64 ZIP package](XTAK-VEIL-Maps-Downloader-v0.1.0-r12-Windows-x64.zip) directly from this repository.
 2. Extract the entire archive into a folder of your choice.
 3. Run `XTAK-VEIL-Maps-Downloader.exe`.
 4. The application will open its interface in your default web browser.
@@ -132,7 +132,7 @@ Users should maintain backups of important map databases.
 
 ## Documentation
 
-- [User Guide](USER-GUIDE.pdf)
+- [Illustrated User Guide (r11; still applicable)](USER-GUIDE-r11.pdf)
 - [Map Package Format Specification](PACKAGE-FORMAT.md)
 - [Detailed Application Documentation](README.txt)
 - [Build Validation Report](VALIDATION.txt)
@@ -153,11 +153,19 @@ The application does not grant access rights to commercial map services or bypas
 
 Downloaded map data and imagery remain subject to their respective provider licenses and attribution requirements.
 
+## r12 Worker Update
+
+- Supports 1–128 download workers per source (default 4).
+- Expands HTTP connection pooling and cancels outstanding requests when a job pauses or is cancelled.
+- Retains bounded 128-tile batches, single-writer SQLite transactions, existing maps, profiles and settings.
+- Provider throttling retains pause/manual-resume behavior; respect provider limits.
+- [Source ZIP](XTAK-VEIL-Maps-Downloader-v0.1.0-r12-Source.zip) and [r12 notes](RELEASE-NOTES.txt).
+
 ## Development Status
 
-**Current version:** v0.1.0-r11
+**Current version:** v0.1.0-r12
 
-XTAK Offline Map Downloader is under active development. The current release is a portable field-test candidate.
+XTAK Offline Map Downloader is under active development. The current build is a portable field-test candidate.
 
 Automated regression, browser interaction, upgrade preservation and export tests are performed during development. Native Windows hardware compatibility and large-scale map operations remain subject to field validation.
 

@@ -1,0 +1,8 @@
+XTAK Offline Map Downloader v0.1.0-r12
+- Map Sources worker field and API accept 1–128 parallel workers per source.
+- Existing 4-worker default and saved worker counts retained.
+- Larger HTTP keep-alive pool with bounded per-host connection count.
+- Stop dispatch on cancellation or access/rate-limit pause; retain Retry-After
+  information and resume/checkpoint semantics. SQLite remains single writer.
+- No map or profile migration. Quit previous launcher before starting r12.
+- Existing r11 illustrated guide is included as USER-GUIDE-r11.pdf.

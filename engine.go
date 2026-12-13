@@ -401,7 +401,7 @@ type Result struct {
 	Attempts int
 }
 
-var client = &http.Client{Timeout: 30 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error { return http.ErrUseLastResponse }, Transport: &http.Transport{MaxIdleConns: 64, MaxIdleConnsPerHost: 32, IdleConnTimeout: 60 * time.Second, Proxy: http.ProxyFromEnvironment}}
+var client = &http.Client{Timeout: 30 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error { return http.ErrUseLastResponse }, Transport: &http.Transport{MaxIdleConns: 2 * maxWorkers, MaxIdleConnsPerHost: maxWorkers, MaxConnsPerHost: maxWorkers, IdleConnTimeout: 60 * time.Second, Proxy: http.ProxyFromEnvironment}}
 
 func fetch(ctx context.Context, s Source, t Tile) Result {
 	r := Result{Tile: t}
@@ -472,26 +472,56 @@ func fetch(ctx context.Context, s Source, t Tile) Result {
 	r.Kind = "failed"
 	return r
 }
+
+// Keep concurrency bounded even if a saved profile was manually edited.
+// The caller retains its existing 128-tile transaction/checkpoint batches.
 func batchFetch(ctx context.Context, s Source, tiles []Tile) []Result {
 	out := make([]Result, len(tiles))
+	workers := s.Workers
+	if workers < 1 {
+		workers = defaultWorkers
+	}
+	if workers > maxWorkers {
+		workers = maxWorkers
+	}
+	if workers > len(tiles) {
+		workers = len(tiles)
+	}
+	if workers == 0 {
+		return out
+	}
+	// Initialize results so cancellation never produces an apparently successful,
+	// empty tile for work which was not dispatched.
+	for i, t := range tiles {
+		out[i] = Result{Tile: t, Err: context.Canceled}
+	}
 	jobs := make(chan int)
 	var wg sync.WaitGroup
 	c, cancel := context.WithCancel(ctx)
 	defer cancel()
-	for i := 0; i < s.Workers; i++ {
+	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for n := range jobs {
+				if c.Err() != nil {
+					return
+				}
 				out[n] = fetch(c, s, tiles[n])
 				if errors.Is(out[n].Err, errPause) {
 					cancel()
+					return
 				}
 			}
 		}()
 	}
+dispatch:
 	for i := range tiles {
-		jobs <- i
+		select {
+		case <-c.Done():
+			break dispatch
+		case jobs <- i:
+		}
 	}
 	close(jobs)
 	wg.Wait()

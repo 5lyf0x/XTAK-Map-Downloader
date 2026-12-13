@@ -1022,7 +1022,7 @@ func main() {
 		log.Fatal(e)
 	}
 	u := "http://" + l.Addr().String() + "/#" + a.token
-	fmt.Println("XTAK Offline Map Downloader v0.1.0-r11")
+	fmt.Println("XTAK Offline Map Downloader v0.1.0-r12")
 	fmt.Println(u)
 	fmt.Println("Leave this window open while downloads run. Use Quit in the UI to exit.")
 	srv := &http.Server{Handler: a.handler(l.Addr().String()), ReadHeaderTimeout: 10 * time.Second, MaxHeaderBytes: 1 << 20}

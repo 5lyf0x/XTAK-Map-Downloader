@@ -1,4 +1,15 @@
-XTAK OFFLINE MAP DOWNLOADER — v0.1.0-r11
+XTAK OFFLINE MAP DOWNLOADER — v0.1.0-r12
+
+R12: DOWNLOAD WORKER CAPACITY
+Map Sources > Workers accepts 1–128 workers per source (default 4, unchanged).
+Existing source settings are preserved. Changes apply on the next job start
+or resume, not mid-batch. HTTP idle connections support the larger pool;
+SQLite writes remain single-writer, bounded 128-tile transactions. Access
+and throttling errors pause the source and cancel outstanding requests.
+Respect provider limits and Retry-After; resume manually at a lower worker
+count if required. Narrow rows and cached tiles may use fewer workers.
+USER-GUIDE-r11.pdf is the unchanged prior illustrated guide; this README
+documents the r12 worker update.
 
 R11: HEADER, LIBRARY ACTIONS AND CAPACITY
 The header logo is removed. Extend Zoom replaces Extend Map. Inventory action
@@ -68,13 +79,13 @@ Native Windows and large-file hardware field tests are still required.
 Windows 11 x64 portable release candidate
 
 UPGRADING FROM R1 THROUGH R10
-Use Quit in your existing version and close its launcher before starting r11. Extract r11 into a
+Use Quit in your existing version and close its launcher before starting r12. Extract r12 into a
 fresh application folder and run the new EXE under the same Windows account.
 The existing %APPDATA%\XTAK\VEIL Maps Downloader profile and library path are
 unchanged. No import, migration, or re-download is required. Do not delete
 that profile or your map library. The existing queue, source authorizations,
 custom regions, map IDs, files and download checkpoints are retained. If you
-used --data before, use the same --data path with r11.
+used --data before, use the same --data path with r12.
 
 R7 MOVE MAP LIBRARY
 Open Settings. Select a destination drive, use Browse / Create Folder, or
@@ -246,7 +257,7 @@ QUICK START
 8. In Downloads, monitor, pause, resume and retry jobs. Queue state and tile
    checkpoints persist across restarts. Normal mode skips already stored tiles;
    Refresh mode requests existing tiles again. Each job has configurable source
-   workers; one map job runs at a time.
+   workers (1–128); one map job runs at a time.
 9. In Map Library, select completed maps and choose ZIP export or direct folder/
    USB export. For a ZIP, enter the full output filename, such as
    D:\VEIL-Maps.zip. For direct USB, select/enter the drive root, such as E:\.

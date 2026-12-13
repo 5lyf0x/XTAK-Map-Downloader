@@ -17,6 +17,11 @@ import (
 	"unicode"
 )
 
+const (
+	defaultWorkers = 4
+	maxWorkers     = 128
+)
+
 type Source struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
@@ -91,10 +96,10 @@ func validateSource(s Source) (Source, error) {
 		return s, fmt.Errorf("scheme must be XYZ or TMS")
 	}
 	if s.Workers < 1 {
-		s.Workers = 4
+		s.Workers = defaultWorkers
 	}
-	if s.Workers > 32 {
-		return s, fmt.Errorf("workers must be 1–32")
+	if s.Workers > maxWorkers {
+		return s, fmt.Errorf("workers must be 1–%d", maxWorkers)
 	}
 	if len([]rune(s.Attribution)) > 500 {
 		s.Attribution = string([]rune(s.Attribution)[:500])
@@ -103,7 +108,7 @@ func validateSource(s Source) (Source, error) {
 	return s, nil
 }
 func parseXML(b []byte) (Source, error) {
-	s := Source{Min: 0, Max: 19, Scheme: "xyz", Format: "png", Workers: 4}
+	s := Source{Min: 0, Max: 19, Scheme: "xyz", Format: "png", Workers: defaultWorkers}
 	if len(b) > 131072 || badXML.Match(b) || bytes.Contains(b, []byte{0}) {
 		return s, fmt.Errorf("XML too large or prohibited declarations / encoding")
 	}
